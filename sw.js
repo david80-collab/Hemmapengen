@@ -1,7 +1,7 @@
-const cacheName = 'hemmapengen-prod-4.0.4';
+const cacheName = 'hemmapengen-prod-4.0.5';
 const shell = [
-  './index.html', './i18n.js?v=4.0.4', './app.js?v=4.0.4', './config.js?v=4.0.4', './style.css?v=4.0.4',
-  './manifest.json?v=4.0.4', './icon-192.png', './icon-512.png',
+  './index.html', './i18n.js?v=4.0.5', './app.js?v=4.0.5', './config.js?v=4.0.5', './style.css?v=4.0.5',
+  './manifest.json?v=4.0.5', './icon-192.png', './icon-512.png',
 ].map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener('install', event => {

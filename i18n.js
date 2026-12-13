@@ -1,4 +1,182 @@
 const hpWords={
+ "Idag": {
+  "sv": "Idag",
+  "en": "Today",
+  "no": "I dag",
+  "da": "I dag",
+  "fi": "Tänään",
+  "de": "Heute",
+  "es": "Hoy",
+  "ar": "اليوم",
+  "th": "วันนี้"
+ },
+ "Hemma": {
+  "sv": "Hemma",
+  "en": "At home",
+  "no": "Hjemme",
+  "da": "Hjemme",
+  "fi": "Kotona",
+  "de": "Zu Hause",
+  "es": "En casa",
+  "ar": "في المنزل",
+  "th": "อยู่บ้าน"
+ },
+ "Välj första hemmadagen. Sju dagar hemma följs av sju lediga dagar.": {
+  "sv": "Välj första hemmadagen. Sju dagar hemma följs av sju lediga dagar.",
+  "en": "Choose the first day at home. Seven days at home are followed by seven days off.",
+  "no": "Velg første hjemmedag. Sju dager hjemme følges av sju fridager.",
+  "da": "Vælg første hjemmedag. Syv dage hjemme efterfølges af syv fridage.",
+  "fi": "Valitse ensimmäinen kotipäivä. Seitsemää kotipäivää seuraa seitsemän vapaapäivää.",
+  "de": "Ersten Tag zu Hause wählen. Auf sieben Tage zu Hause folgen sieben freie Tage.",
+  "es": "Elige el primer día en casa. Después de siete días en casa hay siete días libres.",
+  "ar": "اختر أول يوم في المنزل. تتبع سبعة أيام في المنزل سبعة أيام راحة.",
+  "th": "เลือกวันแรกที่อยู่บ้าน อยู่บ้านเจ็ดวันแล้วหยุดเจ็ดวัน"
+ },
+ "Dagarna upprepas varje vecka. Ändringen gäller från idag.": {
+  "sv": "Dagarna upprepas varje vecka. Ändringen gäller från idag.",
+  "en": "Days repeat weekly. Changes apply from today.",
+  "no": "Dagene gjentas hver uke. Endringen gjelder fra i dag.",
+  "da": "Dagene gentages hver uge. Ændringen gælder fra i dag.",
+  "fi": "Päivät toistuvat viikoittain. Muutos koskee tätä ja tulevia päiviä.",
+  "de": "Die Tage wiederholen sich wöchentlich. Änderungen gelten ab heute.",
+  "es": "Los días se repiten cada semana. El cambio se aplica desde hoy.",
+  "ar": "تتكرر الأيام أسبوعياً. يسري التغيير من اليوم.",
+  "th": "ทำซ้ำทุกสัปดาห์ การเปลี่ยนแปลงมีผลตั้งแต่วันนี้"
+ }
+,"Valfria veckodagar": {"sv": "Valfria veckodagar", "en": "Choose weekdays", "no": "Velg ukedager", "da": "Vælg ugedage", "fi": "Valitse viikonpäivät", "de": "Wochentage wählen", "es": "Elegir días de la semana", "ar": "اختيار أيام الأسبوع", "th": "เลือกวันในสัปดาห์"},
+ "Schema för grundsysslor": {
+  "sv": "Schema för grundsysslor",
+  "en": "Required chore schedule",
+  "no": "Plan for grunnoppgaver",
+  "da": "Plan for grundopgaver",
+  "fi": "Pakollisten tehtävien aikataulu",
+  "de": "Plan für Pflichtaufgaben",
+  "es": "Horario de tareas obligatorias",
+  "ar": "جدول المهام الإلزامية",
+  "th": "ตารางงานประจำ"
+ },
+ "Schema": {
+  "sv": "Schema",
+  "en": "Schedule",
+  "no": "Plan",
+  "da": "Plan",
+  "fi": "Aikataulu",
+  "de": "Zeitplan",
+  "es": "Horario",
+  "ar": "الجدول",
+  "th": "ตาราง"
+ },
+ "Alla dagar": {
+  "sv": "Alla dagar",
+  "en": "Every day",
+  "no": "Alle dager",
+  "da": "Alle dage",
+  "fi": "Joka päivä",
+  "de": "Jeden Tag",
+  "es": "Todos los días",
+  "ar": "كل الأيام",
+  "th": "ทุกวัน"
+ },
+ "Måndag–fredag": {
+  "sv": "Måndag–fredag",
+  "en": "Monday–Friday",
+  "no": "Mandag–fredag",
+  "da": "Mandag–fredag",
+  "fi": "Maanantai–perjantai",
+  "de": "Montag–Freitag",
+  "es": "Lunes a viernes",
+  "ar": "الاثنين إلى الجمعة",
+  "th": "จันทร์ถึงศุกร์"
+ },
+ "Bara helger": {
+  "sv": "Bara helger",
+  "en": "Weekends only",
+  "no": "Bare helger",
+  "da": "Kun weekender",
+  "fi": "Vain viikonloput",
+  "de": "Nur am Wochenende",
+  "es": "Solo fines de semana",
+  "ar": "السبت والأحد فقط",
+  "th": "เฉพาะเสาร์อาทิตย์"
+ },
+ "Varannan vecka": {
+  "sv": "Varannan vecka",
+  "en": "Every other week",
+  "no": "Annenhver uke",
+  "da": "Hver anden uge",
+  "fi": "Joka toinen viikko",
+  "de": "Alle zwei Wochen",
+  "es": "Semanas alternas",
+  "ar": "أسبوعًا بعد أسبوع بالتناوب",
+  "th": "สัปดาห์เว้นสัปดาห์"
+ },
+ "Eget schema": {
+  "sv": "Eget schema",
+  "en": "Custom schedule",
+  "no": "Egen plan",
+  "da": "Egen plan",
+  "fi": "Oma aikataulu",
+  "de": "Eigener Zeitplan",
+  "es": "Horario personalizado",
+  "ar": "جدول مخصص",
+  "th": "กำหนดเอง"
+ },
+ "Första dagen i perioden": {
+  "sv": "Första dagen i perioden",
+  "en": "First day of cycle",
+  "no": "Første dag i perioden",
+  "da": "Første dag i perioden",
+  "fi": "Jakson ensimmäinen päivä",
+  "de": "Erster Tag des Zyklus",
+  "es": "Primer día del ciclo",
+  "ar": "أول يوم في الدورة",
+  "th": "วันแรกของรอบ"
+ },
+ "Markera hemmadagar. Schemat upprepas var 14:e dag och gäller från idag. Tidigare dagar ändras inte.": {
+  "sv": "Markera hemmadagar. Schemat upprepas var 14:e dag och gäller från idag. Tidigare dagar ändras inte.",
+  "en": "Select days at home. The 14-day cycle applies from today. Past days stay unchanged.",
+  "no": "Velg hjemmedager. Planen gjentas hver 14. dag fra i dag. Tidligere dager endres ikke.",
+  "da": "Vælg hjemmedage. Planen gentages hver 14. dag fra i dag. Tidligere dage ændres ikke.",
+  "fi": "Valitse kotipäivät. 14 päivän jakso on voimassa tästä päivästä. Aiemmat päivät eivät muutu.",
+  "de": "Tage zu Hause auswählen. Der 14-Tage-Rhythmus gilt ab heute. Frühere Tage bleiben unverändert.",
+  "es": "Marca los días en casa. El ciclo de 14 días se aplica desde hoy sin cambiar los días anteriores.",
+  "ar": "حدّد أيام البقاء في المنزل. تتكرر الدورة كل ١٤ يومًا وتسري من اليوم دون تغيير الأيام السابقة.",
+  "th": "เลือกวันที่อยู่บ้าน ตารางวนทุก 14 วัน มีผลตั้งแต่วันนี้โดยไม่เปลี่ยนวันก่อนหน้า"
+ },
+ "Spara schema": {
+  "sv": "Spara schema",
+  "en": "Save schedule",
+  "no": "Lagre plan",
+  "da": "Gem plan",
+  "fi": "Tallenna aikataulu",
+  "de": "Zeitplan speichern",
+  "es": "Guardar horario",
+  "ar": "حفظ الجدول",
+  "th": "บันทึกตาราง"
+ },
+ "Kontrollera datum och välj minst en hemmadag.": {
+  "sv": "Kontrollera datum och välj minst en hemmadag.",
+  "en": "Check the date and select at least one day at home.",
+  "no": "Sjekk datoen og velg minst én hjemmedag.",
+  "da": "Tjek datoen og vælg mindst én hjemmedag.",
+  "fi": "Tarkista päivä ja valitse ainakin yksi kotipäivä.",
+  "de": "Datum prüfen und mindestens einen Tag zu Hause auswählen.",
+  "es": "Revisa la fecha y marca al menos un día en casa.",
+  "ar": "تحقق من التاريخ واختر يومًا واحدًا في المنزل على الأقل.",
+  "th": "ตรวจสอบวันที่และเลือกวันที่อยู่บ้านอย่างน้อยหนึ่งวัน"
+ },
+ "Ledig enligt schema": {
+  "sv": "Ledig enligt schema",
+  "en": "Day off",
+  "no": "Fri etter planen",
+  "da": "Fridag ifølge planen",
+  "fi": "Vapaapäivä",
+  "de": "Planmäßig frei",
+  "es": "Día libre",
+  "ar": "يوم راحة حسب الجدول",
+  "th": "วันหยุดตามตาราง"
+ }
+,
   "Begär utbetalning": {
     "sv": "Begär utbetalning",
     "en": "Request payout",

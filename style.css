@@ -27,3 +27,7 @@ html[dir=rtl] :is(article,label,small){text-align:start}
 @media (pointer:coarse),(max-width:600px){
   .review-card > button{min-height:44px}
 }
+.cycle-days{margin-block:10px}.cycle-days label{min-width:0;text-align:center;padding:6px 2px}
+label[hidden]{display:none}
+.cycle-days label{min-height:54px;cursor:pointer}
+@media(max-width:540px){.cycle-days{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}}

@@ -5,7 +5,7 @@ if (new URL('./',location.href).href!==productionHome ||
     typeof PROJECT_URL!=='string' || !/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(PROJECT_URL) ||
     PROJECT_URL.includes('uwimvhvtzxdrdnrbritp') ||
     typeof PUBLIC_KEY!=='string' || !/^(sb_publishable_|eyJ)/.test(PUBLIC_KEY)){
-  msg.textContent='Hemmapengen 4.0.4 · ⚠ config.js';
+  msg.textContent='Hemmapengen 4.0.5 · ⚠ config.js';
   throw Error('Invalid production configuration');
 }
 const db=supabase.createClient(PROJECT_URL,PUBLIC_KEY);let page='Hem',data,channel,uid,loading=false,again=false,timer,editing=false,filter='',recovering=false;
@@ -100,7 +100,7 @@ async function refresh(force = false) {
     const [tasks, entries, people, rules, disps] = await Promise.all(
       ['tasks', 'entries', 'profiles', 'rules', 'dispensations'].map(allRows)
     );
-    const currency=check(await db.rpc('hp7_currency'));
+    const [currency,cycles]=await Promise.all(['hp7_currency','hp405_cycles'].map(async fn=>check(await db.rpc(fn))));
     if(!Object.hasOwn(units,currency))throw Error('Åtgärden kunde inte genomföras. Försök igen.');
     if(me.id!==user||[...people,...tasks,...entries].some(row=>row.family!=null&&row.family!==me.family)) {
       resetView();
@@ -116,7 +116,7 @@ async function refresh(force = false) {
     }
     const roleChanged = !!data && (data.admin !== latestAccount.admin || data.currency!==currency);
     if(uid!==user||switching||recovering)return;
-    data = { currency, me, tasks, entries, people, rules, disps, ready, admin: latestAccount.admin };
+    data = { cycles, currency, me, tasks, entries, people, rules, disps, ready, admin: latestAccount.admin };
     blockedState = null;
     const serialized = day()+JSON.stringify(data);
     if (force || roleChanged || (serialized !== lastRendered && !busyWithInput())) {
@@ -273,6 +273,88 @@ function login(preselected=null){
     if(!email.value.includes('@'))throw Error('Ange din e-postadress.');
     check(await db.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:productionHome}));
 msg.textContent=tr('Om kontot finns skickas en återställningslänk.')+' '+tr('Barn')+' · '+tr('Kontakta föräldern för detta konto. Föräldern kan byta ditt lösenord under Familj.')},'secondary')}
+// Svenska kalenderdatum. UTC används bara som löpnummer för dagar så att sommartid inte påverkar fasen.
+const dateNumber=d=>Date.parse(d+'T00:00:00Z')/86400000;
+const offsetDay=(d,n)=>new Date((dateNumber(d)+n)*86400000).toISOString().slice(0,10);
+const phase=(d,start)=>((dateNumber(d)-dateNumber(start))%14+14)%14;
+const cycleAt=(id,d)=>(data?.cycles||[]).filter(r=>r.child===id&&r.since<=d).sort((a,b)=>b.since.localeCompare(a.since))[0];
+function homeDay(id,d){
+  const cycle=cycleAt(id,d);
+  return !cycle||cycle.mask[phase(d,cycle.anchor)]==='1';
+}
+function pattern(kind,start){
+  return Array.from({length:14},(_,i)=>{
+    const dow=new Date(offsetDay(start,i)+'T12:00:00Z').getUTCDay();
+    const weekend=dow===6||dow===0;
+    return (kind==='alternate'?i<7:kind==='weekend'?weekend:kind==='weekday'?!weekend:true)?'1':'0';
+  }).join('');
+}
+function cycleEditor(panel,id){
+  const today=day(), prior=cycleAt(id,today);
+  const box=section(tr('Schema för grundsysslor'),panel);
+  let mask=prior?.mask||'11111111111111';
+  const monday=offsetDay(today,-((new Date(today+'T12:00Z').getUTCDay()+6)%7));
+  let anchor=prior?offsetDay(today,-phase(today,prior.anchor)):monday;
+  const alignWeekly=()=>{
+    const shift=phase(monday,anchor);
+    mask=mask.slice(shift)+mask.slice(0,shift);
+    anchor=monday;
+  };
+  if(mask.slice(0,7)===mask.slice(7))alignWeekly();
+  const kinds=['all','weekday','weekend','alternate','weekly','custom'];
+  const labels=['Alla dagar','Måndag–fredag','Bara helger','Varannan vecka','Valfria veckodagar','Eget schema'];
+  const mode=select(box,tr('Schema'),kinds.map((k,i)=>[k,tr(labels[i])]),kinds.slice(0,4).find(k=>pattern(k,anchor)===mask)||(mask.slice(0,7)===mask.slice(7)?'weekly':'custom'));
+  const start=field(box,tr('Första dagen i perioden'),'date',anchor);
+  start.min='2000-01-01';start.max='2100-12-31';
+  const hint=el('small','',box);
+  const longHint=tr('Markera hemmadagar. Schemat upprepas var 14:e dag och gäller från idag. Tidigare dagar ändras inte.');
+  const preview=el('div',null,box);
+  const status=el('p','',box);
+  const describe=()=>{
+    hint.textContent=start.parentElement.hidden?tr('Dagarna upprepas varje vecka. Ändringen gäller från idag.'):(mode.value==='alternate'?tr('Välj första hemmadagen. Sju dagar hemma följs av sju lediga dagar.')+' ':'')+longHint;
+    status.textContent=tr('Idag')+' · '+tr(mask[phase(today,anchor)]==='1'?'Hemma':'Ledig enligt schema');
+  };
+  const paint=()=>{
+    preview.replaceChildren();
+    start.parentElement.hidden=!['alternate','custom'].includes(mode.value);
+    describe();
+    const weekly=['all','weekday','weekend','weekly'].includes(mode.value);
+    for(let w=0;w<(weekly?1:2);w++){
+      const group=el('div',null,preview,'task-days cycle-days');
+      for(let j=0;j<7;j++){
+        const i=w*7+j, iso=offsetDay(anchor,i);
+        const label=new Date(iso+'T12:00:00Z').toLocaleDateString(hpLang,{timeZone:'UTC',weekday:'short',day:'numeric',month:'numeric'});
+        const c=field(group,label,'checkbox');
+        c.checked=mask[i]==='1';
+        c.onchange=()=>{
+          mode.value=weekly?'weekly':'custom';start.parentElement.hidden=weekly;
+          mask=mask.slice(0,i)+(c.checked?'1':'0')+mask.slice(i+1);
+          if(weekly)mask=mask.slice(0,7).repeat(2);
+          describe();
+        };
+      }
+    }
+  };
+  mode.onchange=()=>{
+    if(mode.value==='weekly'){mask=mask.slice(0,7).repeat(2);alignWeekly();start.value=anchor;}else if(mode.value!=='custom'){
+      anchor=mode.value==='alternate'?today:monday;start.value=anchor;mask=pattern(mode.value,anchor);
+    }
+    paint();
+  };
+  start.onchange=()=>{
+    if(!start.value||start.value<start.min||start.value>start.max)return;
+    anchor=start.value;
+    if(mode.value!=='custom')mask=pattern(mode.value,anchor);
+    paint();
+  };
+  paint();
+  btn(box,tr('Spara schema'),async()=>{
+    if(start.value!==anchor||!mask.includes('1'))throw Error('Kontrollera datum och välj minst en hemmadag.');
+    await rpc('hp405_set_cycle',{u:id,first_day:anchor,home_mask:mask});
+    msg.textContent=tr('Klart');
+  });
+}
+
 const applies=(t,id)=>Array.isArray(t.child_ids)?t.child_ids.includes(id):(!t.assigned_child||t.assigned_child===id);
 function draw(){
   if(!data)return;
@@ -312,7 +394,7 @@ const disp=(id,p=root)=>{
   let date=new Date(monday);date.setUTCDate(monday.getUTCDate()+i);let d=date.toISOString().slice(0,10);
   let z=disps.find(x=>x.child===id&&x.day===d);let rows=entries.filter(x=>x.child===id&&!x.cancelled_at&&x.day===d&&x.kind==='basic'&&['pending','approved'].includes(x.status));
   let card=el('article',null,w);el('strong',date.toLocaleDateString(hpLang,{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'}),card);
-  el('p',z?(z.special?tr('Särskild dispens – ingen missad dag'):'● '+tr('Missad dag')+' · '+displayNote(z.note||tr('Vanlig dispens'))):d>day()?tr('Kommande'):rows.length?rows.length+' '+tr('klarmarkerade sysslor'): tr('Inga klarmarkeringar'),card,z&&!z.special?'warning':'');
+  el('p',!z&&!homeDay(id,d)?tr('Ledig enligt schema'):z?(z.special?tr('Särskild dispens – ingen missad dag'):'● '+tr('Missad dag')+' · '+displayNote(z.note||tr('Vanlig dispens'))):d>day()?tr('Kommande'):rows.length?rows.length+' '+tr('klarmarkerade sysslor'): tr('Inga klarmarkeringar'),card,z&&!z.special?'warning':'');
   for(let row of rows)el('small','✓ '+row.label,card);
  }
  for(let z of disps.filter(z=>z.child===id).sort((a,b)=>b.day.localeCompare(a.day)).slice(0,7))el('small',`${localDate(z.day)} · ${z.special?tr('Särskild dispens'):tr('Missad dag')} ${displayNote(z.note||'')}`,s);
@@ -321,11 +403,13 @@ const chores = basic => {
   const panel = section(basic ? tr('Dagens grundsysslor') : tr('Tjäna extra pengar'));
   const grid = el('div', null, panel, 'tiles');
   const waiting = pending.filter(entry => !entry.cancelled_at && entry.child === me.id && entry.kind === (basic ? 'basic' : 'task'));
-  const list = tasks.filter(task => (task.active && !!task.basic === basic && applies(task,me.id) && (!basic || (task.weekdays || [1,2,3,4,5,6,7]).includes(((new Date(day()+'T12:00:00Z').getUTCDay()+6)%7)+1)))
+  const atHome=!basic||homeDay(me.id,day());
+  if(!atHome)el('p',tr('Ledig enligt schema'),panel);
+  const list = tasks.filter(task => (atHome && task.active && !!task.basic === basic && applies(task,me.id) && (!basic || (task.weekdays || [1,2,3,4,5,6,7]).includes(((new Date(day()+'T12:00:00Z').getUTCDay()+6)%7)+1)))
     || waiting.some(entry => entry.task_id === task.id));
   const missing = waiting.filter(entry => !tasks.some(task => task.id === entry.task_id));
   if (missing.length) list.push({ name: tr('Tidigare sysslor'), emoji: '⏳', active: false });
-  if (!list.length) el('p', tr('Inga sysslor ännu.'), panel);
+  if (atHome && !list.length) el('p', tr('Inga sysslor ännu.'), panel);
   if (!basic) {
     el('p', `${tr('Väntar')} · ${money(waiting.reduce((sum, entry) => sum + entry.amount, 0))} · ×${waiting.length}`, panel);
   }
@@ -336,7 +420,7 @@ const chores = basic => {
     if (task.active && !basic) el('h3', money(task.child_amounts?.[me.id] ?? task.amount) + ' '+tr('per gång'), card, 'accent');
     const done = basic && entries.some(entry => entry.child===me.id && !entry.cancelled_at && entry.task_id === task.id && entry.day === day()
       && entry.kind === 'basic' && ['pending', 'approved'].includes(entry.status));
-    if (task.active && !!task.basic === basic && applies(task,me.id) && (!basic || (task.weekdays || [1,2,3,4,5,6,7]).includes(((new Date(day()+'T12:00:00Z').getUTCDay()+6)%7)+1)) && (!done || registrations.get(task.id)?.until > Date.now())) {
+    if (atHome && task.active && !!task.basic === basic && applies(task,me.id) && (!basic || (task.weekdays || [1,2,3,4,5,6,7]).includes(((new Date(day()+'T12:00:00Z').getUTCDay()+6)%7)+1)) && (!done || registrations.get(task.id)?.until > Date.now())) {
       registrationButton(card, task, done);
     } else if (done && !rows.length) {
       el('p', tr('✓ Klar'), card);
@@ -477,6 +561,7 @@ if(page==='Familj'&&me.adult){
     let a=section(p.name+' · '+money(balance(p.id)));
     childControls(a,p);
     if(p.state==='closed')continue;
+    cycleEditor(a,p.id);
     let r=rules.find(x=>x.child===p.id);
     {
       let m=select(a,tr(sek()?'Villkor för Swish-utbetalning':'Villkor för utbetalning'),[['daily',tr('Dagens grundsysslor')],['weekly',tr('Veckans grundsysslor')],['percent',tr('80 % av veckan')],['off',tr('Inget krav')]],r?.mode||'daily');
@@ -484,8 +569,10 @@ if(page==='Familj'&&me.adult){
       btn(a,tr('Spara regel'),()=>rpc('set_rule',{u:p.id,m:m.value,skip:false}));
     }let l=field(a,tr('Gräns för missade dagar'),'number',r?.threshold??5),f=field(a,tr('Avdrag')+' ('+unit()+')','number',r?.fee??50),n=field(a,tr('Motivering (valfri)'));
     btn(a,tr('Spara gräns och avdrag'),()=>rpc('disp_settings',{u:p.id,l:num(l),a:num(f,0)}));
+    if(homeDay(p.id,day())){
     btn(a,tr('Vanlig dispens idag'),()=>rpc('dispense',{u:p.id,s:false,n:n.value}));
     btn(a,tr('Särskild dispens idag'),()=>rpc('dispense',{u:p.id,s:true,n:n.value}),'secondary');
+    }
     btn(a,tr('Ta bort senaste missade dag eller dispens'),()=>rpc('undo_dispense',{u:p.id}),'secondary');
 disp(p.id,a)}}
 if(page==='Ekonomi'||page==='Pengar'){
@@ -509,7 +596,7 @@ if(page==='Mer'){
   if(!me.adult)btn(s,tr('Byt konto'),async()=>{
   await switchHousehold(null)},'secondary');
   btn(s,tr('Logga ut'),logout,'secondary');
-  el('small','Hemmapengen 4.0.4',s);
+  el('small','Hemmapengen 4.0.5',s);
 if(me.adult)familyControls(me,people,admin)}}
 const registrations = new Map();
 
